@@ -11,11 +11,11 @@ Portafolio corporativo full-stack para SekaiDev — compañía freelance de desa
 ## Arranque local
 ```bash
 cp .env.example .env   # si no existe
-docker-compose up --build -d
+docker compose up --build -d
 ```
 
 - Nginx contenedor (interno): `http://127.0.0.1:8090`
-- Backend debug: `http://127.0.0.1:8091`
+- Backend debug: `http://127.0.0.1:8092`
 - Acceso público: `http://sekaidevec.com` (Nginx host vhost)
 
 ## Variables
