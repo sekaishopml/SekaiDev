@@ -1,0 +1,23 @@
+# Secrets
+.env
+
+# Dependencies
+node_modules
+backend/vendor
+
+# Build outputs
+.next
+out
+dist
+bin
+*.log
+
+# Data
+postgres_data
+
+# Misc
+.DS_Store
+.vscode
+.idea
+coverage
+frontend/.swc

@@ -1,0 +1,106 @@
+version: "3.8"
+
+name: sekai-dev
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: sekai-dev-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sekai}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sekai_dev_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-sekai_dev}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - sekai-dev
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-sekai} -d ${POSTGRES_DB:-sekai_dev}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sekai-dev-backend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      SERVER_ADDR: ${SERVER_ADDR:-:8001}
+      DATABASE_URL: ${DATABASE_URL:-postgres://sekai:sekai_dev_pass@db:5432/sekai_dev?sslmode=disable}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8090}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    ports:
+      - "127.0.0.1:${BACKEND_HOST_PORT:-8092}:${BACKEND_PORT:-8001}"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - sekai-dev
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://127.0.0.1:${BACKEND_PORT:-8001}/api/health || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sekai-dev-frontend
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      PORT: ${FRONTEND_PORT:-3001}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api}
+      NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://sekaidevec.com}
+    depends_on:
+      - backend
+    networks:
+      - sekai-dev
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://127.0.0.1:${FRONTEND_PORT:-3001}/ || exit 1",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: sekai-dev-nginx
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${NGINX_HOST_PORT:-8090}:80"
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - sekai-dev
+
+networks:
+  sekai-dev:
+    name: sekai-dev
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
