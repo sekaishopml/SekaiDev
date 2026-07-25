@@ -29,6 +29,7 @@
 - [x] Crear `/etc/nginx/sites-available/sekaidevec.com.conf` sin tocar sekaishopec
 - [x] Activar vhost con symlink y recargar Nginx
 - [x] Verificar `sekaidevec.com` responde y `sekaishopec.com` intacto
+- [x] Configurar SSL Let's Encrypt para `sekaidevec.com`
 
 ## Git
 - [x] Inicializar repo

@@ -16,7 +16,12 @@ docker compose up --build -d
 
 - Nginx contenedor (interno): `http://127.0.0.1:8090`
 - Backend debug: `http://127.0.0.1:8092`
-- Acceso público: `http://sekaidevec.com` (Nginx host vhost)
+- Acceso público: `https://sekaidevec.com` (Nginx host vhost + Let's Encrypt)
+
+## SSL
+Let's Encrypt configurado automáticamente para `sekaidevec.com` vía Certbot.
+El archivo de configuración de Nginx es `/etc/nginx/sites-available/sekaidevec.com.conf`
+(symlink en `sites-enabled`) y no modifica `wildcard.sekaishopec.com.conf`.
 
 ## Variables
 Ver `.env.example`.
